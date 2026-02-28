@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Safe Parking Yard - Bank Seized Vehicles</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .search-filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .search-filter-section input,
+        .search-filter-section select {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .search-filter-section input:focus,
+        .search-filter-section select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .vehicles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .vehicle-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .vehicle-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .vehicle-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3em;
+        }
+
+        .vehicle-details {
+            padding: 20px;
+        }
+
+        .vehicle-details h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+
+        .vehicle-info {
+            margin: 10px 0;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .vehicle-info strong {
+            color: #333;
+        }
+
+        .price {
+            font-size: 1.8em;
+            color: #27ae60;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-bottom: 15px;
+        }
+
+        .status.available {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status.pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status.sold {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .vehicle-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #5568d3;
+        }
+
+        .btn-secondary {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background-color: #d0d0d0;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+        }
+
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            text-align: center;
+        }
+
+        .stat-item h4 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-item p {
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .search-filter-section {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .vehicles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🚗 My Safe Parking Yard</h1>
+        <p>Bank Seized Vehicles - Quality Inventory</p>
+    </header>
+
+    <div class="container">
+        <div class="stats">
+            <div class="stat-item">
+                <h4 id="totalVehicles">15</h4>
+                <p>Total Vehicles</p>
+            </div>
+            <div class="stat-item">
+                <h4 id="availableVehicles">12</h4>
+                <p>Available Now</p>
+            </div>
+            <div class="stat-item">
+                <h4>avg. $25K</h4>
+                <p>Average Price</p>
+            </div>
+        </div>
+
+        <div class="search-filter-section">
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Search by make, model, or year..."
+            >
+            <select id="typeFilter">
+                <option value="">All Types</option>
+                <option value="sedan">Sedan</option>
+                <option value="suv">SUV</option>
+                <option value="truck">Truck</option>
+                <option value="van">Van</option>
+            </select>
+            <select id="priceFilter">
+                <option value="">All Prices</option>
+                <option value="0-15000">Under $15,000</option>
+                <option value="15000-25000">$15,000 - $25,000</option>
+                <option value="25000-50000">$25,000 - $50,000</option>
+                <option value="50000+">$50,000+</option>
+            </select>
+        </div>
+
+        <div id="vehiclesList" class="vehicles-grid">
+            <!-- Vehicles will be populated here by JavaScript -->
+        </div>
+
+        <div id="noResults" class="no-results" style="display: none;">
+            No vehicles match your search criteria. Please try different filters.
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 My Safe Parking Yard. All rights reserved. | Contact: info@mysafeparkingyard.com</p>
+    </footer>
+
+    <script>
+        // Sample vehicle data
+        const vehicles = [
+            {
+                id: 1,
+                make: 'Toyota',
+                model: 'Camry',
+                year: 2021,
+                price: 18500,
+                type: 'sedan',
+                status: 'available',
+                mileage: 45000,
+                color: 'Silver'
+            },
+            {
+                id: 2,
+                make: 'Honda',
+                model: 'Accord',
+                year: 2020,
+                price: 17800,
+                type: 'sedan',
+                status: 'available',
+                mileage: 52000,
+                color: 'Black'
+            },
+            {
+                id: 3,
+                make: 'Ford',
+                model: 'F-150',
+                year: 2019,
+                price: 22000,
+                type: 'truck',
+                status: 'available',
+                mileage: 68000,
+                color: 'Blue'
+            },
+            {
+                id: 4,
+                make: 'Chevrolet',
+                model: 'Suburban',
+                year: 2020,
+                price: 28500,
+                type: 'suv',
+                status: 'pending',
+                mileage: 41000,
+                color: 'White'
+            },
+            {
+                id: 5,
+                make: 'BMW',
+                model: 'X5',
+                year: 2021,
+                price: 42000,
+                type: 'suv',
+                status: 'available',
+                mileage: 33000,
+                color: 'Gray'
+            },
+            {
+                id: 6,
+                make: 'Mercedes',
+                model: 'C-Class',
+                year: 2020,
+                price: 35000,
+                type: 'sedan',
+                status: 'available',
+                mileage: 38000,
+                color: 'White'
+            },
+            {
+                id: 7,
+                make: 'Dodge',
+                model: 'RAM 1500',
+                year: 2022,
+                price: 31000,
+                type: 'truck',
+                status: 'available',
+                mileage: 28000,
+                color: 'Red'
+            },
+            {
+                id: 8,
+                make: 'Nissan',
+                model: 'Altima',
+                year: 2019,
+                price: 15500,
+                type: 'sedan',
+                status: 'sold',
+                mileage: 71000,
+                color: 'Gold'
+            },
+            {
+                id: 9,
+                make: 'Jeep',
+                model: 'Wrangler',
+                year: 2021,
+                price: 32000,
+                type: 'suv',
+                status: 'available',
+                mileage: 35000,
+                color: 'Green'
+            },
+            {
+                id: 10,
+                make: 'Volkswagen',
+                model: 'Jetta',
+                year: 2020,
+                price: 14000,
+                type: 'sedan',
+                status: 'available',
+                mileage: 55000,
+                color: 'Silver'
+            },
+            {
+                id: 11,
+                make: 'GMC',
+                model: 'Sierra',
+                year: 2021,
+                price: 29000,
+                type: 'truck',
+                status: 'available',
+                mileage: 42000,
+                color: 'Black'
+            },
+            {
+                id: 12,
+                make: 'Hyundai',
+                model: 'Elantra',
+                year: 2022,
+                price: 16500,
+                type: 'sedan',
+                status: 'available',
+                mileage: 18000,
+                color: 'Blue'
+            },
+            {
+                id: 13,
+                make: 'Kia',
+                model: 'Sportage',
+                year: 2021,
+                price: 23000,
+                type: 'suv',
+                status: 'available',
+                mileage: 39000,
+                color: 'Gray'
+            },
+            {
+                id: 14,
+                make: 'Mazda',
+                model: 'CX-5',
+                year: 2020,
+                price: 21000,
+                type: 'suv',
+                status: 'available',
+                mileage: 48000,
+                color: 'Red'
+            },
+            {
+                id: 15,
+                make: 'Subaru',
+                model: 'Outback',
+                year: 2021,
+                price: 24000,
+                type: 'suv',
+                status: 'pending',
+                mileage: 37000,
+                color: 'Silver'
+            }
+        ];
+
+        function renderVehicles(vehiclesToShow = vehicles) {
+            const vehiclesList = document.getElementById('vehiclesList');
+            const noResults = document.getElementById('noResults');
+
+            if (vehiclesToShow.length === 0) {
+                vehiclesList.innerHTML = '';
+                noResults.style.display = 'block';
+                return;
+            }
+
+            noResults.style.display = 'none';
+            vehiclesList.innerHTML = vehiclesToShow.map(vehicle => `
+                <div class="vehicle-card">
+                    <div class="vehicle-image">
+                        🚗
+                    </div>
+                    <div class="vehicle-details">
+                        <span class="status ${vehicle.status}">${vehicle.status.toUpperCase()}</span>
+                        <h3>${vehicle.year} ${vehicle.make} ${vehicle.model}</h3>
+                        <div class="vehicle-info">
+                            <strong>Type:</strong> ${vehicle.type.charAt(0).toUpperCase() + vehicle.type.slice(1)}<br>
+                            <strong>Color:</strong> ${vehicle.color}<br>
+                            <strong>Mileage:</strong> ${vehicle.mileage.toLocaleString()} miles
+                        </div>
+                        <div class="price">$${vehicle.price.toLocaleString()}</div>
+                        <div class="vehicle-actions">
+                            <button class="btn btn-primary" onclick="inquireVehicle(${vehicle.id})">
+                                Inquire
+                            </button>
+                            <button class="btn btn-secondary" onclick="viewDetails(${vehicle.id})">
+                                Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterVehicles() {
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const typeFilter = document.getElementById('typeFilter').value;
+            const priceFilter = document.getElementById('priceFilter').value;
+
+            const filtered = vehicles.filter(vehicle => {
+                const matchesSearch = 
+                    vehicle.make.toLowerCase().includes(searchText) ||
+                    vehicle.model.toLowerCase().includes(searchText) ||
+                    vehicle.year.toString().includes(searchText);
+
+                const matchesType = !typeFilter || vehicle.type === typeFilter;
+
+                let matchesPrice = true;
+                if (priceFilter) {
+                    if (priceFilter === '0-15000') matchesPrice = vehicle.price < 15000;
+                    else if (priceFilter === '15000-25000') matchesPrice = vehicle.price >= 15000 && vehicle.price < 25000;
+                    else if (priceFilter === '25000-50000') matchesPrice = vehicle.price >= 25000 && vehicle.price < 50000;
+                    else if (priceFilter === '50000+') matchesPrice = vehicle.price >= 50000;
+                }
+
+                return matchesSearch && matchesType && matchesPrice;
+            });
+
+            renderVehicles(filtered);
+            updateStats();
+        }
+
+        function inquireVehicle(vehicleId) {
+            const vehicle = vehicles.find(v => v.id === vehicleId);
+            alert(`Thank you for your interest in the ${vehicle.year} ${vehicle.make} ${vehicle.model}!\n\nWe will contact you soon with more details.`);
+        }
+
+        function viewDetails(vehicleId) {
+            const vehicle = vehicles.find(v => v.id === vehicleId);
+            alert(`
+Details for ${vehicle.year} ${vehicle.make} ${vehicle.model}:
+Type: ${vehicle.type}
+Color: ${vehicle.color}
+Mileage: ${vehicle.mileage.toLocaleString()} miles
+Price: $${vehicle.price.toLocaleString()}
+Status: ${vehicle.status}
+
+Contact us for more information!
+            `);
+        }
+
+        function updateStats() {
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const typeFilter = document.getElementById('typeFilter').value;
+            const priceFilter = document.getElementById('priceFilter').value;
+
+            let availableCount = 0;
+            vehicles.forEach(v => {
+                if (v.status === 'available') availableCount++;
+            });
+
+            document.getElementById('totalVehicles').textContent = vehicles.length;
+            document.getElementById('availableVehicles').textContent = availableCount;
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('keyup', filterVehicles);
+        document.getElementById('typeFilter').addEventListener('change', filterVehicles);
+        document.getElementById('priceFilter').addEventListener('change', filterVehicles);
+
+        // Initial render
+        renderVehicles();
+        updateStats();
+    </script>
+</body>
+</html>
